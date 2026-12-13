@@ -7,8 +7,13 @@ Limits Bookly staff members and Bookly supervisors to a read-only calendar.
 
 * Restricted: any user linked to a Bookly staff member, and any user with the
   "manage_bookly_appointments" capability (Bookly Supervisor role).
-* Not restricted: WordPress administrators (manage_options) and Bookly
-  Administrators (manage_bookly).
+* Not restricted: WordPress administrators (manage_options), Bookly
+  Administrators (manage_bookly) and users with the "Daroon Staff" role
+  (matched by its display name or the slug daroon_staff). They keep Bookly's
+  normal access, exactly as without this plugin.
+* Customer features are never restricted: the customer cabinet, own bookings,
+  cancel / reschedule, customer profile and every other Bookly feature open to
+  customers work as before for everyone, staff who are also customers included.
 
 == What a restricted user gets ==
 
@@ -28,7 +33,7 @@ Limits Bookly staff members and Bookly supervisors to a read-only calendar.
 * All Bookly AJAX endpoints behind those screens (refused with HTTP 403).
 * The Staff Cabinet appointments list shortcode and its CSV export; the Staff
   Cabinet calendar shortcode is forced read-only.
-* The Bookly mobile staff app for non-administrators.
+* The Bookly mobile staff app, except for administrators and Daroon Staff.
 
 == Not covered ==
 
@@ -46,3 +51,16 @@ This plugin controls what Bookly shows on the website. It does not change:
 * sbr_allowed_pages ( string[] $slugs )
 * sbr_allowed_ajax ( array $handlers )  class => true | method names
 * sbr_allow_mobile_cabinet ( bool $allow, $auth )
+* sbr_exempt_roles ( string[] $roles )  role slugs that are never restricted
+
+== Changelog ==
+
+= 1.1.0 =
+* Users with the "Daroon Staff" role are no longer restricted: Bookly pages,
+  AJAX, full calendar details, the appointment editor, Staff Cabinet
+  shortcodes and the mobile app work for them as before.
+* Bookly customer features (anything Bookly opens to customers or any
+  logged-in user) are never blocked, for anyone.
+
+= 1.0.0 =
+* First release.

@@ -7,8 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Server-side enforcement.
  *
  * Every Bookly (and Bookly add-on) AJAX action that needs a staff, supervisor
- * or customer login is refused for restricted users unless it is on the short
- * allowlist below. Hiding buttons alone would not be enough: the endpoints
+ * or admin login is refused for restricted users unless it is on the short
+ * allowlist below. Actions open to customers or visitors are never refused. Hiding buttons alone would not be enough: the endpoints
  * behind the appointment editor, the customer list and the payment dialog
  * would still answer a hand-made request.
  */
@@ -99,8 +99,10 @@ class SBR_Ajax_Guard
         $allowed = self::allowed();
         foreach ( $handlers as $handler ) {
             list( $class, $method ) = $handler;
-            if ( in_array( 'anonymous', self::access_types( $class, $method ), true ) ) {
-                // Public endpoint (booking form, payment callbacks…), open to visitors anyway.
+            if ( array_intersect( array( 'anonymous', 'customer', 'user' ), self::access_types( $class, $method ) ) ) {
+                // Public endpoint (booking form, payment callbacks…) or a customer
+                // feature (customer cabinet, own bookings, packages, invoices…):
+                // open to visitors and customers anyway, so it stays open.
                 continue;
             }
             $rule = isset( $allowed[ $class ] ) ? $allowed[ $class ] : false;
@@ -182,7 +184,7 @@ class SBR_Ajax_Guard
 
     /**
      * The Bookly mobile app shows full appointment details, so only
-     * administrators may use it.
+     * administrators and exempt roles (Daroon Staff) may use it.
      */
     public static function guard_mobile()
     {
@@ -201,8 +203,14 @@ class SBR_Ajax_Guard
         if ( ! $auth ) {
             return; // Unknown token, Bookly rejects it.
         }
-        $is_admin = ! $auth->getStaffId() && $auth->getWpUserId() && SBR_Access::is_admin_user( (int) $auth->getWpUserId() );
-        if ( ! apply_filters( 'sbr_allow_mobile_cabinet', $is_admin, $auth ) ) {
+        $wp_user_id = (int) $auth->getWpUserId();
+        if ( $auth->getStaffId() && class_exists( '\Bookly\Lib\Entities\Staff' ) ) {
+            $staff = \Bookly\Lib\Entities\Staff::find( $auth->getStaffId() );
+            $wp_user_id = $staff ? (int) $staff->getWpUserId() : 0;
+        }
+        // Administrators and exempt roles (Daroon Staff) keep the app.
+        $allow = $wp_user_id && ( SBR_Access::is_admin_user( $wp_user_id ) || SBR_Access::has_exempt_role( $wp_user_id ) );
+        if ( ! apply_filters( 'sbr_allow_mobile_cabinet', $allow, $auth ) ) {
             self::deny();
         }
     }
