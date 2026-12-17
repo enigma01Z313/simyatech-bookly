@@ -238,7 +238,10 @@ class SBR_Ajax_Guard
     public static function deny()
     {
         wp_send_json_error(
-            array( 'message' => __( 'You do not have permission to do this.', 'simyatech-bookly' ) ),
+            array(
+                'message' => __( 'You do not have permission to do this.', 'simyatech-bookly' ),
+                'source'  => 'simyatech-bookly ' . SBR_VERSION,
+            ),
             403
         );
     }

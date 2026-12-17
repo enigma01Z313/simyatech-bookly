@@ -69,7 +69,8 @@ class SBR_Admin
         }
         if ( SBR_Access::is_restricted() ) {
             wp_die(
-                esc_html__( 'You do not have sufficient permissions to access this page.', 'simyatech-bookly' ),
+                esc_html__( 'You do not have sufficient permissions to access this page.', 'simyatech-bookly' )
+                    . ' (Simyatech Bookly Access Restriction ' . esc_html( SBR_VERSION ) . ')',
                 '',
                 array( 'response' => 403, 'back_link' => true )
             );

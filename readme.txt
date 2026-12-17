@@ -55,6 +55,12 @@ This plugin controls what Bookly shows on the website. It does not change:
 
 == Changelog ==
 
+= 1.1.1 =
+* Daroon Staff role is matched more loosely: by slug or display name,
+  ignoring case, spaces, "_" and "-", and the "Darron" spelling.
+* Refusals from this plugin now name the plugin and its version, so they can
+  be told apart from errors raised by other plugins.
+
 = 1.1.0 =
 * Users with the "Daroon Staff" role are no longer restricted: Bookly pages,
   AJAX, full calendar details, the appointment editor, Staff Cabinet

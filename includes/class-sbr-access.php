@@ -73,7 +73,7 @@ class SBR_Access
 
         if ( function_exists( 'wp_roles' ) ) {
             foreach ( wp_roles()->get_names() as $slug => $name ) {
-                if ( strtolower( trim( (string) $name ) ) === 'daroon staff' ) {
+                if ( self::is_daroon_staff_label( $slug ) || self::is_daroon_staff_label( $name ) ) {
                     $roles[] = (string) $slug;
                 }
             }
@@ -88,6 +88,21 @@ class SBR_Access
     }
 
     /**
+     * True for a role slug or name that reads "Daroon Staff", ignoring case,
+     * spaces, "_" and "-", and the "Darron" spelling.
+     * Examples: "Daroon Staff", "daroon_staff", "DaroonStaff", "Darron Staff".
+     *
+     * @param string $label
+     * @return bool
+     */
+    public static function is_daroon_staff_label( $label )
+    {
+        $label = strtolower( preg_replace( '/[\s_\-]+/u', '', (string) $label ) );
+
+        return in_array( $label, array( 'daroonstaff', 'darronstaff', 'daroonstaffs', 'darronstaffs' ), true );
+    }
+
+    /**
      * @param int $user_id
      * @return bool
      */
@@ -97,8 +112,14 @@ class SBR_Access
         if ( ! $user || empty( $user->roles ) ) {
             return false;
         }
+        $exempt = self::exempt_roles();
+        foreach ( (array) $user->roles as $role ) {
+            if ( in_array( $role, $exempt, true ) || self::is_daroon_staff_label( $role ) ) {
+                return true;
+            }
+        }
 
-        return (bool) array_intersect( (array) $user->roles, self::exempt_roles() );
+        return false;
     }
 
     /**
